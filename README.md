@@ -32,16 +32,23 @@ npm run start
 ```
 
 ### Configuration
+
+Create a `.env` file and add your token like this
+```txt
+TOKEN=<YOUR_TOKEN>
+```
+
 When you run program initially it will throw an error about guildID not available which is alright. Before giving this error it will log id and name of servers bot installed in so copy your guild ID (server ID) and add this in property `guildID` in `config.json` file. Also give a name to serverDirectory folder too which can be your guild name
 
-Description
-`dataRootDir`: root Directory where data and dataBin folder is stored. These folder will store the exported json and sqlite db files
-`guildID`: server ID
-`filesRootDir`: root directorty which stores folders attachments, avatars, embeds and icons.
-`serverDirName`: files will be in `data/<serverDirName>` so make sure to change it whenever changing guildID.
-`toggles.downloadAttachment`: whether to download attachments or not
-`toggles.downloadEmbeds`: whether to download embeds or not
-`toggles.downloadAvatars`: whether to download avatars or not
-`toggles.refetchMode` : if toggled on, it will refetch all messages. Useful if attachments or embeds were not downloaded or check for edited message. Make sure to toggle it off later.
-`exportMode`: valid values are `json` and `binary` (Case insensitive). 
-`channelID`: if channelID is set then it will only fetch message of this channel only.
+**Description**
+
+- `dataRootDir`: root Directory where data and dataBin folder is stored. These folder will store the exported json and sqlite db files
+- `guildID`: server ID
+- `filesRootDir`: root directorty which stores folders attachments, avatars, embeds and icons.
+- `serverDirName`: files will be in `data/<serverDirName>` so make sure to change it whenever changing guildID.
+- `toggles.downloadAttachment`: whether to download attachments or not
+- `toggles.downloadEmbeds`: whether to download embeds or not
+- `toggles.downloadAvatars`: whether to download avatars or not
+- `toggles.refetchMode` : if toggled on, it will refetch all messages. Useful if attachments or embeds were not downloaded or check for edited message. Make sure to toggle it off later.
+- `exportMode`: valid values are `json` and `binary` (Case insensitive). 
+- `channelID`: if channelID is set then it will only fetch message of this channel only.
