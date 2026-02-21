@@ -1,0 +1,15 @@
+{
+  "dataRootDir": ".",
+  "guildID": "",
+  "filesRootDir": ".",
+  "serverDirName": "myServer",
+
+  "toggles": {
+    "downloadAttachment": false,
+    "downloadEmbeds": false,
+    "downloadAvatars": false,
+    "refetchMode": false
+  },
+  "exportMode": "binary",
+  "channelID": null
+}
