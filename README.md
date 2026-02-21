@@ -34,6 +34,7 @@ npm run start
 ### Configuration
 
 Create a `.env` file and add your token like this
+
 ```txt
 TOKEN=<YOUR_TOKEN>
 ```
