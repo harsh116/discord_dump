@@ -10,6 +10,6 @@
     "downloadAvatars": false,
     "refetchMode": false
   },
-  "exportMode": "json",
+  "exportMode": "text",
   "channelID": null
 }

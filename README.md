@@ -51,5 +51,5 @@ When you run program initially it will throw an error about guildID not availabl
 - `toggles.downloadEmbeds`: whether to download embeds or not
 - `toggles.downloadAvatars`: whether to download avatars or not
 - `toggles.refetchMode` : if toggled on, it will refetch all messages. Useful if attachments or embeds were not downloaded or check for edited message. Make sure to toggle it off later.
-- `exportMode`: valid values are `json` and `binary` (Case insensitive). 
+- `exportMode`: valid values are `text` and `binary` (Case insensitive). 
 - `channelID`: if channelID is set then it will only fetch message of this channel only.
