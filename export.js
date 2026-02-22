@@ -1,10 +1,6 @@
 const fs = require("fs");
 
-const {
-  promiseSetTimeout,
-  httpsDownloadPromise,
-  jsonToSQL,
-} = require("./utils");
+const { httpsDownloadPromise, jsonToSQL } = require("./utils");
 
 const {
   getMessagesOfChannel,
@@ -38,8 +34,6 @@ const exportData = async (client) => {
   // logging guild info so user can access guildID
   console.log("guilds: ", guildsInfo);
 
-  // const firstGuildID = guildsInfo?.[1].id ?? null;
-
   // to check if guild id is provided or not
   if (!(GUILD_ID?.length > 0)) {
     throw new Error("guild id not there");
@@ -48,6 +42,9 @@ const exportData = async (client) => {
   const customGUILD_ID = GUILD_ID ?? null;
 
   let firstguildInfo = null;
+
+  // array of thread channel objs
+  let archivedArray = [];
 
   try {
     // fetching guild info
@@ -91,8 +88,6 @@ const exportData = async (client) => {
       );
     }
   };
-
-  const guild = await client.guilds.cache.get(customGUILD_ID);
 
   // function to export members list
   const exportMembersInfo = async () => {
@@ -145,21 +140,72 @@ const exportData = async (client) => {
     }
   };
 
+  // exporting archived threads
+  const exportThreadInfo = async () => {
+    const threadDestinationpathDir = `${SERVER_BASE_DIRRECTORY}/threads`;
+    const threadDestinationpathDir_bin = `${SERVER_BASE_DIRRECTORY_BIN}/threads`;
+
+    fs.mkdirSync(threadDestinationpathDir, { recursive: true });
+    fs.mkdirSync(threadDestinationpathDir_bin, { recursive: true });
+    try {
+      const channelsjsonString = JSON.stringify(Object.fromEntries(channels));
+      const channelsArray = Object.values(JSON.parse(channelsjsonString));
+
+      for (let channelObj of channelsArray) {
+        if (channelObj["type"] != 0) {
+          continue;
+        }
+
+        const threadDestinationpath = `${threadDestinationpathDir}/${channelObj.id}.json`;
+
+        if (
+          !configs.toggles.updateMode &&
+          fs.existsSync(threadDestinationpath)
+        ) {
+          archivedArray = JSON.parse(JSON.stringify(threadDestinationpath));
+          return;
+        }
+
+        try {
+          const channel = await client.channels.fetch(channelObj.id);
+          const archived = await channel.threads.fetchArchived();
+
+          const archivedJsonString = JSON.stringify(
+            Object.fromEntries(archived.threads)
+          );
+          const archivedArray = Object.values(JSON.parse(archivedJsonString));
+          const archivedJson = JSON.stringify(archivedArray);
+
+          fs.writeFileSync(threadDestinationpath, archivedJson);
+        } catch (err) {
+          console.log(`err in fetching from ${channelObj["name"]}`, err);
+        }
+      }
+    } catch (err) {
+      console.log("err in getting archived threads: ", err);
+    }
+  };
+
   const getMessages = async () => {
     // as channels is collection so looping through keys here
     for (let channel of channels.keys()) {
       await getMessagesOfChannel(channel, client);
     }
+
+    // getting messages from thread
+    for (let channel of archivedArray) {
+      await getMessagesOfChannel(channel.id, client);
+    }
   };
 
   await exportGuildInfo();
   exportChannelInfo();
+  await exportThreadInfo();
   await exportMembersInfo();
 
   //   if channelID is provided then get messages of single channel otherwise get messages of all channels
   if (configs.channelID?.length > 0) {
     await getMessagesOfChannel(configs.channelID, client);
-    await promiseSetTimeout(1000);
   } else {
     await getMessages();
   }

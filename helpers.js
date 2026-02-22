@@ -65,7 +65,6 @@ const downloadAttachment = async (attachmentURL, channelID, attachmentID) => {
 // this will setup folders for embeds and returns data necessary to start download later
 const setupEmbedDownload = (embedURL) => {
   let url = new URL(embedURL);
-
   // extract original path behind proxy (this exclude https)
   const extractOriginalPathRegex = /https?\/(.+)/;
 
@@ -188,6 +187,27 @@ const pushToMessagesMap = (
 // function to fetch and export messages of channel by channelID
 // channel parameter is channelID here and client is instance of discord bot passed
 const getMessagesOfChannel = async (channel, client) => {
+  const channelMessagesPathDirectory = `${SERVER_BASE_DIRRECTORY}/messages`;
+
+  const channelMessagesPath = `${channelMessagesPathDirectory}/${channel}.json`;
+  const channelMessagesBinPathDirectory = `${SERVER_BASE_DIRRECTORY_BIN}/messages`;
+  const channelMessagesBinPath = path.join(
+    channelMessagesBinPathDirectory,
+    `${channel}.db`
+  );
+
+  // if update mode is false then check if relevant file exist and if it does then dont continue
+  if (
+    (!configs.toggles.updateMode &&
+      exportstatus === exportStatusEnums.TEXT &&
+      fs.existsSync(channelMessagesPath)) ||
+    (exportstatus === exportStatusEnums.BINARY &&
+      fs.existsSync(channelMessagesBinPath))
+  ) {
+    console.log(` channel with channelid ${channel} exists`);
+    return;
+  }
+
   // these arrays will store info which is to be used later to dowload files
   // array of {attachmentURL, channelID, attachmentID}
   const attachmentsObjs = [];
@@ -207,24 +227,13 @@ const getMessagesOfChannel = async (channel, client) => {
   // logging channel id and channel name of which messages will be fetched
   console.log("channel details: ", channelDetails);
 
-  //   const channelObj = await client.channels.cache.get(channel);
   const channelObj = channelValue;
-  //   console.log("channelObj: ", channelObj);
 
   // array which stores message infos
   let messagesCollection = [];
 
   // as json is in reverse order so last message id is at first so named firstKey to store lastmessageID
   let firstKey = null;
-
-  const channelMessagesPathDirectory = `${SERVER_BASE_DIRRECTORY}/messages`;
-
-  const channelMessagesPath = `${channelMessagesPathDirectory}/${channelDetails.id}.json`;
-  const channelMessagesBinPathDirectory = `${SERVER_BASE_DIRRECTORY_BIN}/messages`;
-  const channelMessagesBinPath = path.join(
-    channelMessagesBinPathDirectory,
-    `${channel}.db`
-  );
 
   // creating messages folder if not created in both text and bin directories
   fs.mkdirSync(channelMessagesPathDirectory, { recursive: true });
@@ -257,10 +266,6 @@ const getMessagesOfChannel = async (channel, client) => {
   // as we will get messages as map so creating a collector variable of empty map initially
   const messages = new Map();
 
-  // const firstKey = Object.keys(messagesCollection)?.[0];
-
-  // console.log("channelobj: ", channelObj);
-
   let message = null;
 
   // getting last message info
@@ -284,7 +289,6 @@ const getMessagesOfChannel = async (channel, client) => {
     const messagePage = await channelObj.messages.fetch({
       limit: 100,
       ...(!firstKey && { before: message.id }),
-
       ...(firstKey && { after: `${message?.id ? message.id : firstKey}` }),
     });
 
@@ -296,7 +300,7 @@ const getMessagesOfChannel = async (channel, client) => {
       message =
         messagePage.size > 0 ? messagePage.at(messagePage.size - 1) : null;
     }
-    await promiseSetTimeout(1000);
+    await promiseSetTimeout(500);
   }
 
   console.log("messages fetched: ", messages.size);
@@ -332,24 +336,34 @@ const getMessagesOfChannel = async (channel, client) => {
 
   if (ENABLE_ATTACHMENT_DOWNLOAD) {
     for (let attachmentObj of attachmentsObjs) {
-      await promiseSetTimeout(500);
-      await downloadAttachment(
-        attachmentObj.attachmentURL,
-        attachmentObj.channelID,
-        attachmentObj.attachmentID
-      );
+      await promiseSetTimeout(300);
+      try {
+        await downloadAttachment(
+          attachmentObj.attachmentURL,
+          attachmentObj.channelID,
+          attachmentObj.attachmentID
+        );
+      } catch (err) {
+        console.log("err with downloading attachment: ", err);
+      }
     }
   }
 
   if (ENABLE_EMBED_DOWNLOAD) {
     for (let embedsObj of embedsObjs) {
-      await promiseSetTimeout(200);
-      await httpsDownloadPromise(
-        embedsObj.embedURL,
-        embedsObj.embedDestinationPath
-      );
+      await promiseSetTimeout(100);
+      try {
+        await httpsDownloadPromise(
+          embedsObj.embedURL,
+          embedsObj.embedDestinationPath
+        );
+      } catch (err) {
+        console.log("err with downloading embed: ", err);
+      }
     }
   }
+
+  await promiseSetTimeout(1000);
 };
 
 module.exports = {

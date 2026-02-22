@@ -16,7 +16,21 @@ const httpsDownloadPromise = (fileUrl, destinationPath) => {
   return new Promise((res, rej) => {
     https
       .get(fileUrl, (response) => {
-        const file = fs.createWriteStream(destinationPath);
+        let file;
+        try {
+          // checking if destination path is directory as this error will stop execution thread altogether
+          if (
+            fs.existsSync(destinationPath) &&
+            fs.statSync(destinationPath).isDirectory()
+          ) {
+            rej("desintation path is a directory");
+            return;
+          }
+          file = fs.createWriteStream(destinationPath);
+        } catch (err) {
+          console.log("err");
+          rej(err);
+        }
         // Check if the request was successful (status code 200)
         if (response.statusCode !== 200) {
           console.error(`Download failed, status code: ${response.statusCode}`);
@@ -66,6 +80,9 @@ const jsonToSQL = (
 
   const jsonData = JSON.parse(json);
   const db = new Database(`${rootPath}/${dbfilename}`);
+
+  // for performance reasons
+  db.pragma("journal_mode = WAL");
 
   const isArray = Array.isArray(jsonData);
 
@@ -129,7 +146,6 @@ const jsonToSQL = (
         primaryKeyField != null &&
         primaryKeyField == colname;
 
-      // console.log(colname, " isPrimaryKey: ", isPrimaryKey);
       if (originalSchema[colname] == "number") {
         parsedSchema[colname] = "numeric";
       } else if (originalSchema[colname] == "boolean") {
@@ -171,8 +187,6 @@ const jsonToSQL = (
           parsedSchema[key] = "number";
         } else if (originalSchema[key] == "boolean") {
           parsedSchema[key] = "integer";
-
-          // everything else is text as text can even store numbers too after being parsed to string so useful for nulls
         } else {
           parsedSchema[key] = "text";
         }
@@ -222,7 +236,7 @@ const jsonToSQL = (
       `insert into ${tablename} (${columns_string}) values (${values_placeholders_string}) `
     );
 
-    const info = insertStatement.run(...valuesArray);
+    insertStatement.run(...valuesArray);
   };
 
   if (!checkIfTableExists(db, tablename)) {

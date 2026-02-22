@@ -21,7 +21,7 @@ function main() {
     console.log(`Logged in as ${client.user.tag}!`);
 
     try {
-     await  exportData(client);
+      await exportData(client);
     } catch (err) {
       console.log("some error in exporting: ", err);
     }
