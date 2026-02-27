@@ -1,4 +1,4 @@
-# Discord Chat Exporter
+# Discord Dump
 
 Export your discord guild, channels and members information along with messages and their respective metadata to make migration or analyse efficiently.
 
@@ -25,8 +25,8 @@ You will need Nodejs and npm installed in your system with nodejs version 20+. Y
 
 #### Running program
 ```sh
-git clone https://codeberg.org/broSahru/discordChatExporter.git
-cd discordChatExporter
+git clone https://codeberg.org/broSahru/discordDump.git
+cd discordDump
 npm i
 npm run start
 ```
