@@ -93,6 +93,8 @@ const exportData = async (client) => {
   const exportMembersInfo = async () => {
     let members;
 
+    const guild = await client.guilds.cache.get(customGUILD_ID);
+
     // fetching members info
     try {
       members = await guild.members.fetch();
