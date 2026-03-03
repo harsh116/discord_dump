@@ -1,13 +1,13 @@
 const fs = require("fs");
 
-const configs = require("./config.json");
+const configs = require("../config.json");
 
 const {
   SERVER_BASE_DIRRECTORY,
   SERVER_BASE_DIRRECTORY_BIN,
 } = require("./constants");
 
-const { jsonToSQL } = require("./utils");
+const { jsonToSQL } = require("./utils/utils");
 
 const main = () => {
   try {

@@ -2,3 +2,10 @@ Version 1.1
 1. Added threads export support
 2. Option to not look for messages if relevant files is not there. 
 3. Option to convert json to sqlite db directly without refetching everything
+
+Version 1.2
+1. Writing to message file for every 300 messsages instead of need for fetching all of them first
+2. Added toggle to resume remaining download of attachments, embeds and member avatars
+3. Added feature to download all messages in threads of forum channel and also saving thread channels info too.
+4. Logging some error in separate error file
+5. updateMode will work for threads too so it it is false then new threads wont be fetched 

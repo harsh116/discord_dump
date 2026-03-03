@@ -1,6 +1,6 @@
 const { Client, GatewayIntentBits } = require("discord.js");
 
-const { exportData } = require("./export");
+const { exportData } = require("./export/export_main");
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
@@ -11,13 +11,15 @@ const client = new Client({
 });
 
 const dotenv = require("dotenv");
+const { errorLogFilePath } = require("./constants");
 dotenv.config();
 
 function main() {
+  console.log("cwd: ", process.cwd());
+  console.log("logs folder: ", errorLogFilePath);
+
   // as soon as bot is connected following actions will take place
   client.on("ready", async () => {
-    // creating base directories
-
     console.log(`Logged in as ${client.user.tag}!`);
 
     try {

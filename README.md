@@ -12,7 +12,7 @@ Eg: If initially the record contains a field editedTimeStamp which is integer bu
 To preserve your chats and all the contents posted in server and thus migrate this later to another platform. Due to discord alarming change of  TOS and uncertainity of account getting locked out there should be a way to backup data along with its metadata offline and maybe use it migrate content elsewhere.
 
 ### Prerequisites
-You will need Nodejs and npm installed in your system with nodejs version 20+. You may use nvm to manage multiple node versions 
+You will need Nodejs and npm installed in your system with nodejs version 20+. You may use nvm to manage multiple node versions  
 
 ### How to use it
 
@@ -52,5 +52,7 @@ When you run program initially it will throw an error about guildID not availabl
 - `toggles.downloadAvatars`: whether to download avatars or not
 - `toggles.refetchMode` : if toggled on, it will refetch all messages. Useful if attachments or embeds were not downloaded or check for edited message. Make sure to toggle it off later.
 - `toggles.updateMode`: if toggled off it wont look for new content. useful to save bandwidth
+- `toggles.resumeDownloads`: if toggled on then it wont fetch new messages of channel and will just try to download those files which were not downloaded. it wont check hash, just filename 
 - `exportMode`: valid values are `text` and `binary` (Case insensitive). 
 - `channelID`: if channelID is set then it will only fetch message of this channel only.
+- `forumChannelID`: if forumChannelID is set then it will also fetch all messages of threads in this channel.

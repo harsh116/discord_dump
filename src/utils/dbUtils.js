@@ -1,63 +1,7 @@
-// basics
+const fs = require("fs");
 
 const Database = require("better-sqlite3");
-const fs = require("fs");
-const https = require("https");
-
-// sync wait
-const promiseSetTimeout = (time) => {
-  return new Promise((res, rej) => {
-    setTimeout(res, time);
-  });
-};
-
-// download a file from remote url to local destination path
-const httpsDownloadPromise = (fileUrl, destinationPath) => {
-  return new Promise((res, rej) => {
-    https
-      .get(fileUrl, (response) => {
-        let file;
-        try {
-          // checking if destination path is directory as this error will stop execution thread altogether
-          if (
-            fs.existsSync(destinationPath) &&
-            fs.statSync(destinationPath).isDirectory()
-          ) {
-            rej("desintation path is a directory");
-            return;
-          }
-          file = fs.createWriteStream(destinationPath);
-        } catch (err) {
-          console.log("err");
-          rej(err);
-        }
-        // Check if the request was successful (status code 200)
-        if (response.statusCode !== 200) {
-          console.error(`Download failed, status code: ${response.statusCode}`);
-          file.close(); // Close the write stream
-          fs.unlink(destinationPath, () => {}); // Delete the partial file
-          res(false);
-          return;
-        }
-
-        // Pipe the response stream to the file stream
-        response.pipe(file);
-
-        // Event listener for when the download is complete
-        file.on("finish", () => {
-          file.close();
-          console.log("Download Completed!");
-          res(true);
-        });
-      })
-      .on("error", (err) => {
-        // Handle network errors
-        fs.unlink(destinationPath, () => {}); // Delete the partial file on error
-        console.error("Error during download:", err.message);
-        res(false);
-      });
-  });
-};
+const { errLogger } = require("./utils");
 
 const checkIfTableExists = (db, tablename) => {
   const query = `SELECT name FROM sqlite_master WHERE type='table' AND name=?`;
@@ -146,6 +90,7 @@ const jsonToSQL = (
         primaryKeyField != null &&
         primaryKeyField == colname;
 
+      // console.log(colname, " isPrimaryKey: ", isPrimaryKey);
       if (originalSchema[colname] == "number") {
         parsedSchema[colname] = "numeric";
       } else if (originalSchema[colname] == "boolean") {
@@ -167,7 +112,8 @@ const jsonToSQL = (
     ${sqlColumnsInfoArray.join(",")}
   );`;
 
-    db.exec(sqlCreateQuery);
+    // console.log(sqlCreateQuery);
+    const result = db.exec(sqlCreateQuery);
   };
 
   // function to insert a record in table
@@ -187,6 +133,8 @@ const jsonToSQL = (
           parsedSchema[key] = "number";
         } else if (originalSchema[key] == "boolean") {
           parsedSchema[key] = "integer";
+
+          // everything else is text as text can even store numbers too after being parsed to string so useful for nulls
         } else {
           parsedSchema[key] = "text";
         }
@@ -227,6 +175,7 @@ const jsonToSQL = (
       }
     }
 
+    // const valuesPlaceholderArray =
     const values_placeholders_string = new Array(valuesArray.length)
       .fill("?")
       .join(",");
@@ -236,7 +185,9 @@ const jsonToSQL = (
       `insert into ${tablename} (${columns_string}) values (${values_placeholders_string}) `
     );
 
-    insertStatement.run(...valuesArray);
+    const info = insertStatement.run(...valuesArray);
+
+    // console.log("info: ", info);
   };
 
   if (!checkIfTableExists(db, tablename)) {
@@ -257,6 +208,8 @@ const jsonToSQL = (
 
   fs.writeFileSync(originalSchemaPath, JSON.stringify(originalSchemaWrapper));
   fs.writeFileSync(parsedSchemaPath, JSON.stringify(parsedSchemaWrapper));
+
+  // console.log("done");
 
   console.log(`converted json to table ${tablename} in db ${dbfilename}`);
 
@@ -279,13 +232,9 @@ const getLastRecordFromTable = (dbpath, tablename) => {
     return record;
   } catch (err) {
     console.log("selecting last record err: ", err);
+    errLogger.log("selecting last record err: ", err);
     return null;
   }
 };
 
-module.exports = {
-  promiseSetTimeout,
-  httpsDownloadPromise,
-  jsonToSQL,
-  getLastRecordFromTable,
-};
+module.exports = { jsonToSQL, getLastRecordFromTable };
