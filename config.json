@@ -13,6 +13,15 @@
 
     "resumeDownloads": false
   },
+
+  "mainToggles": {
+    "exportGuild": true,
+    "exportChannels": true,
+    "exportMembers": true,
+    "exportAllThreads": true,
+    "exportAllMessages": true
+  },	
+  
   "exportMode": "text",
   "channelID": null,
   "forumChannelID": null

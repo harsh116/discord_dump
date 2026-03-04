@@ -47,12 +47,19 @@ When you run program initially it will throw an error about guildID not availabl
 - `guildID`: server ID
 - `filesRootDir`: root directorty which stores folders attachments, avatars, embeds and icons.
 - `serverDirName`: files will be in `data/<serverDirName>` so make sure to change it whenever changing guildID.
-- `toggles.downloadAttachment`: whether to download attachments or not
-- `toggles.downloadEmbeds`: whether to download embeds or not
-- `toggles.downloadAvatars`: whether to download avatars or not
-- `toggles.refetchMode` : if toggled on, it will refetch all messages. Useful if attachments or embeds were not downloaded or check for edited message. Make sure to toggle it off later.
-- `toggles.updateMode`: if toggled off it wont look for new content. useful to save bandwidth
-- `toggles.resumeDownloads`: if toggled on then it wont fetch new messages of channel and will just try to download those files which were not downloaded. it wont check hash, just filename 
+- `toggles.`
+    - `downloadAttachment`: whether to download attachments or not
+    - `downloadEmbeds`: whether to download embeds or not
+    - `downloadAvatars`: whether to download avatars or not
+    - `refetchMode` : if toggled on, it will refetch all messages. Useful if attachments or embeds were not downloaded or check for edited message. Make sure to toggle it off later.
+    - `updateMode`: if toggled off it wont look for new content. useful to save bandwidth
+    - `resumeDownloads`: if toggled on then it wont fetch new messages of channel and will just try to download those files which were not downloaded. it wont check hash, just filename 
+- `mainToggles.`
+    - `exportGuild`: if toggled off then guilds wont be exported
+    - `exportChannels`: if toggled off then channels wont be exported
+    - `exportMembers`: if toggled off then members wont be fetched and  exported
+    - `exportAllThreads`: if toggled off then all threads function for export wont execute
+    - `exportAllMessages`: if toggled off then function to fetch messages of all channels wont be executed
 - `exportMode`: valid values are `text` and `binary` (Case insensitive). 
 - `channelID`: if channelID is set then it will only fetch message of this channel only.
 - `forumChannelID`: if forumChannelID is set then it will also fetch all messages of threads in this channel.

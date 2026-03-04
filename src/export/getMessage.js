@@ -43,6 +43,7 @@ const pushToMessagesMap = (
     msgValue["authorDetails"] = {
       username: msgValue.author.username,
       displayname: msgValue.author.globalName,
+      authorId: msgValue.author.id,  
     };
 
     messagesMap.set(msgKey, msgValue);
