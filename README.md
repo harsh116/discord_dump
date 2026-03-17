@@ -25,7 +25,7 @@ You will need Nodejs and npm installed in your system with nodejs version 20+. Y
 
 #### Running program
 ```sh
-git clone https://codeberg.org/broSahru/discordDump.git
+git clone git@github-work.com:harsh116/discord_dump.git
 cd discordDump
 npm i
 npm run start
